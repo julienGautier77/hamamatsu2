@@ -965,6 +965,6 @@ if __name__ == "__main__":
     appli = QApplication(sys.argv)
     # confpathVisu='C:/Users/Salle-Jaune/Desktop/Python/Princeton/confVisuFootPrint.ini'
     appli.setStyleSheet(qdarkstyle.load_stylesheet(qt_api='pyqt6'))
-    e = HAMAMATSU()
+    e = HAMAMATSU(cam="Lyso")
     e.show()
     appli.exec()

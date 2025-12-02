@@ -5,5 +5,5 @@ Created on Oct 03 2024
 @author: LOA
 """
 
-__version__=2024.08
+__version__=2025.12
 __author__='Julien Gautier (@LOA)'
