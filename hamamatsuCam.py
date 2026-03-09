@@ -159,7 +159,9 @@ class HAMAMATSU(QWidget):
                 self.cam.prop_setvalue(dcam.DCAM_IDPROP.TRIGGERPOLARITY, 2)  # Rising edge
                 self.cam.prop_setvalue(dcam.DCAM_IDPROP.TRIGGERSOURCE, 1) # Internal Camera use its own timing
                 self.cam.prop_setvalue(dcam.DCAM_IDPROP.EXPOSURETIME, 0.001*int(self.conf.value(self.nbcam+"/shutter")) )# set cam to  ms
-
+                print(f'trig gobalbexp value {self.cam.prop_getvalue(dcam.DCAM_IDPROP.TRIGGER_GLOBALEXPOSURE)}')
+                self.cam.prop_setvalue(dcam.DCAM_IDPROP.TRIGGER_GLOBALEXPOSURE,5)
+                print(f'trig gobalbexp value {self.cam.prop_getvalue(dcam.DCAM_IDPROP.TRIGGER_GLOBALEXPOSURE)}')
                 self.itrig = 0
                 self.sh = int(1000*self.cam.prop_getvalue(dcam.DCAM_IDPROP.EXPOSURETIME))
                 min_exp_time = int(1000*self.cam.prop_getattr(dcam.DCAM_IDPROP.EXPOSURETIME).valuemin)
@@ -186,6 +188,9 @@ class HAMAMATSU(QWidget):
             self.settingWidget = SETTINGWIDGET(cam=self.cam, conf=self.conf,
                                                nbcam=self.nbcam,
                                                visualisation=self.visualisation)
+            
+            
+            
             self.setWindowTitle(self.ccdName + ' v. ' + str(version)+'  ' +
                                 self.model + ' Visu v.'+
                                 self.visualisation.version)
@@ -971,7 +976,7 @@ if __name__ == "__main__":
     # confpathVisu='C:/Users/Salle-Jaune/Desktop/Python/Princeton/confVisuFootPrint.ini'
     appli.setStyleSheet(qdarkstyle.load_stylesheet(qt_api='pyqt6'))
     try :
-        a= HAMAMATSU(cam='Spectro',motRSAI=False)
+        a= HAMAMATSU()
         a.show()
     except Exception as e :
         print ("error with visu and  RSAI ?",e)
