@@ -550,7 +550,7 @@ class ThreadOneAcq(QtCore.QThread):
                 else:
                     self.newStateCam.emit(False)
                 try:
-                    self.cam.buf_alloc(1)
+                    self.cam.buf_alloc(1000)
                     self.cam.cap_snapshot()
                     timeout_milisec = 1000
                     while True:
@@ -591,7 +591,7 @@ class ThreadRunAcq(QtCore.QThread):
         while True:
             if self.stopRunAcq:
                 break
-            self.cam.buf_alloc(1)
+            self.cam.buf_alloc(1000)
             self.cam.cap_snapshot()
             timeout_milisec = 1000
             while True:
