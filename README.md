@@ -31,5 +31,9 @@ use dcamapi4 : 'Copyright (C) 2021-2024 Hamamatsu Photonics K.K.' https://www.ha
 ## Install visu 
 pip install git+ https://www.github.com/julienGautier77/visu
 
+## Launch
+python hamamatsuCam.py [camName] [--motRSAI] [--spectro]
 
-  
+camName is a section of conf.ini and the name of the camera on the shot server (ex: Spectro, Lyso).
+Without camName (or with an unknown one) a list of the cameras of conf.ini is shown.
+conf.ini is local to each PC (not in git): it is created from conf.ini.example if missing.

@@ -59,6 +59,7 @@ class HAMAMATSU(QWidget):
         
         if self.confpath is None:
             self.confpath = str(p.parent / confFile)  # ini file with global path
+            initConf(self.confpath)
         
         self.conf = QtCore.QSettings(self.confpath, QtCore.QSettings.Format.IniFormat)  # ini file 
         self.kwds["confpath"] = self.confpath
@@ -971,15 +972,60 @@ class ProgressScreen(QWidget):
         QtCore.QCoreApplication.processEvents()  # c'est moche mais pas de mise  jour sinon ???
 
 
+def initConf(confpath):
+    """conf.ini is local to each PC (not in git) : create it from conf.ini.example if missing"""
+    confpath = pathlib.Path(confpath)
+    example = confpath.with_name(confpath.name + '.example')
+    if not confpath.exists() and example.exists():
+        import shutil
+        shutil.copyfile(example, confpath)
+        print('create', confpath, 'from', example.name)
+
+
+def chooseCam(camName=None, confFile='conf.ini'):
+    """Return the camera name (= section of conf.ini, = name shown on the shot server).
+    If camName is missing or not in conf.ini, ask the user to pick one."""
+    p = pathlib.Path(__file__)
+    initConf(p.parent / confFile)
+    conf = QtCore.QSettings(str(p.parent / confFile), QtCore.QSettings.Format.IniFormat)
+    cams = conf.childGroups()
+    if camName in cams:
+        return camName
+    if not cams:
+        print('no camera section in', confFile)
+        return camName
+    if camName is None:
+        msg = 'Choose the camera :'
+    else:
+        msg = f"Camera '{camName}' not found in {confFile}, choose :"
+    item, ok = QInputDialog.getItem(None, 'Hamamatsu', msg, cams, 0, False)
+    return item if ok else None
+
+
 if __name__ == "__main__":
-    appli = QApplication(sys.argv)
-    # confpathVisu='C:/Users/Salle-Jaune/Desktop/Python/Princeton/confVisuFootPrint.ini'
+    # usage : python hamamatsuCam.py [camName] [--motRSAI] [--spectro]
+    #   camName : section of conf.ini, also the name of the camera on the shot server
+    #   ex : hamamatsuCam.py Spectro --motRSAI      hamamatsuCam.py Lyso
+    import argparse
+    parser = argparse.ArgumentParser(description='Hamamatsu camera')
+    parser.add_argument('cam', nargs='?', default=None, help='camera name (section of conf.ini)')
+    parser.add_argument('--motRSAI', action='store_true', help='RSAI motors in visu measurement')
+    parser.add_argument('--spectro', action='store_true', help='visu spectro mode')
+    args, qtArgs = parser.parse_known_args()
+
+    appli = QApplication(sys.argv[:1] + qtArgs)
     appli.setStyleSheet(qdarkstyle.load_stylesheet(qt_api='pyqt6'))
-    try :
-        a= HAMAMATSU()
+    camName = chooseCam(args.cam)
+    if camName is None:
+        sys.exit(0)
+    print('camera :', camName, ' motRSAI :', args.motRSAI, ' spectro :', args.spectro)
+    try:
+        a = HAMAMATSU(cam=camName, motRSAI=args.motRSAI, spectro=args.spectro)
         a.show()
-    except Exception as e :
-        print ("error with visu and  RSAI ?",e)
-        w = HAMAMATSU(cam='Spectro',RSAI=False)
-        w.show()
+    except Exception as e:
+        if not args.motRSAI:
+            raise
+        print("error with visu and RSAI ?", e)
+        a = HAMAMATSU(cam=camName, motRSAI=False, spectro=args.spectro)
+        a.show()
     appli.exec()
